@@ -198,9 +198,10 @@ function drawHud(ctx, world) {
   ctx.fillStyle = "rgba(24,12,20,0.78)"; roundRect(ctx, 650, 112, 292, 104, 16); ctx.fill();
   text(ctx, "EVENT FEED", 668, 132, 14, "#ffd34d", "left", 950);
   world.feed.slice(0, 3).forEach((line, i) => text(ctx, line, 668, 158 + i * 24, 14, "#fff4d6", "left", 800));
-  ctx.fillStyle = "rgba(24,12,20,0.72)"; roundRect(ctx, 18, 112, 300, 72, 16); ctx.fill();
-  text(ctx, "Up/Down lanes · Space jump · Shift dash", 34, 136, 14, "#ffffff", "left", 800);
-  text(ctx, "Mouse: move lane · click jump · hold dash", 34, 162, 13, "#ffe9bd", "left", 700);
+  ctx.fillStyle = "rgba(24,12,20,0.72)"; roundRect(ctx, 18, 112, 300, 92, 16); ctx.fill();
+  text(ctx, "Up/Down lanes · Space jump · Shift dash", 34, 132, 14, "#ffffff", "left", 800);
+  text(ctx, "P pause/resume · M mute", 34, 156, 13, "#ffd34d", "left", 800);
+  text(ctx, "Mouse: move lane · click jump · hold dash", 34, 180, 13, "#ffe9bd", "left", 700);
 }
 
 function drawTitle(ctx, world) {
@@ -231,6 +232,20 @@ function drawEnd(ctx, world) {
   text(ctx, "Press R, Enter, or click to restart", 480, 452, 18, "#fff4d6", "center", 800);
 }
 
+function drawPauseOverlay(ctx, world) {
+  ctx.fillStyle = "rgba(20,8,18,0.68)";
+  ctx.fillRect(0, 98, VIEW.width, 442);
+  ctx.fillStyle = "rgba(24,12,20,0.94)";
+  roundRect(ctx, 300, 205, 360, 150, 22);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,217,138,0.65)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  text(ctx, "Paused", 480, 248, 48, "#ffe9bd", "center", 950);
+  text(ctx, world.pauseReason === "hidden" ? "Tab hidden — run held" : "Run held", 480, 292, 18, "#ffd9a0", "center", 800);
+  text(ctx, "Press P to resume", 480, 324, 22, "#ffffff", "center", 850);
+}
+
 export function drawWorld(ctx, world) {
   drawSky(ctx, world);
   drawBackdrop(ctx, world);
@@ -251,10 +266,5 @@ export function drawWorld(ctx, world) {
   if (world.mode === "title") drawTitle(ctx, world);
   else if (world.mode === "end") drawEnd(ctx, world);
   else drawHud(ctx, world);
-  if (world.mode === "paused") {
-    drawHud(ctx, world);
-    ctx.fillStyle = "rgba(20,8,18,0.55)"; ctx.fillRect(0, 98, VIEW.width, 442);
-    text(ctx, "PAUSED", 480, 270, 54, "#ffe9bd", "center", 950);
-    text(ctx, "Press P to resume", 480, 322, 22, "#ffffff", "center", 800);
-  }
+  if (world.mode === "paused") drawPauseOverlay(ctx, world);
 }

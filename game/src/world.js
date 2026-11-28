@@ -18,6 +18,7 @@ export function createWorld(seed = 7) {
   const random = seededRandom(seed);
   return {
     mode: "title",
+    pauseReason: null,
     time: 0,
     distance: 0,
     score: 0,
@@ -112,6 +113,7 @@ function hazardHitsTurkey(world, hazard) {
 }
 
 export function updateWorld(world, dt, input, sound) {
+  if (world.mode === "paused") return;
   world.time += dt;
   world.turkey.runPhase += dt * (world.mode === "play" ? 11 : 4);
   world.farmer.runPhase += dt * 9;

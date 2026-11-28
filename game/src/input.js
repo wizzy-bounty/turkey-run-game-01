@@ -1,7 +1,7 @@
 export function createInput(canvas, handlers) {
   const keys = new Set();
   let pointerY = null;
-  let pointerDownAt = 0;
+  let pointerDownAt = null;
   function laneFromPointer(clientY) {
     const rect = canvas.getBoundingClientRect();
     const ratio = (clientY - rect.top) / rect.height;
@@ -12,7 +12,7 @@ export function createInput(canvas, handlers) {
   window.addEventListener("keydown", (event) => {
     const key = event.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) event.preventDefault();
-    if (keys.has(key)) return;
+    if (event.repeat || keys.has(key)) return;
     keys.add(key);
     if (key === "arrowup" || key === "w") handlers.moveLane(-1);
     if (key === "arrowdown" || key === "s") handlers.moveLane(1);
@@ -23,6 +23,10 @@ export function createInput(canvas, handlers) {
     if (key === "m") handlers.mute();
   });
   window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+  window.addEventListener("blur", () => {
+    keys.clear();
+    pointerDownAt = null;
+  });
   canvas.addEventListener("pointermove", (event) => {
     pointerY = event.clientY;
     handlers.pointerLane(laneFromPointer(event.clientY));
@@ -33,13 +37,19 @@ export function createInput(canvas, handlers) {
     handlers.confirm();
   });
   canvas.addEventListener("pointerup", (event) => {
+    pointerY = event.clientY;
+    if (pointerDownAt === null) return;
     const held = performance.now() - pointerDownAt;
+    pointerDownAt = null;
     if (held > 220) handlers.dash();
     else handlers.jump();
-    pointerY = event.clientY;
   });
   return {
     isDucking() { return keys.has("arrowdown") || keys.has("s"); },
     pointerLane() { return pointerY === null ? null : laneFromPointer(pointerY); },
+    clearTransientInput() {
+      keys.clear();
+      pointerDownAt = null;
+    },
   };
 }
